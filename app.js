@@ -90,11 +90,13 @@ const commentsList = document.getElementById('commentsList');
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 
+const ICON_COMMENT = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
 function showToast(message) {
   toastEl.textContent = message;
   toastEl.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+  toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
 }
 
 function getTodayISO() {
@@ -114,7 +116,7 @@ function formatDisplayDate(isoDate) {
 
 function formatRelativeTime(isoString) {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
-  if (diffSec < 60) return 'just now';
+  if (diffSec < 60) return 'Just now';
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHr = Math.floor(diffMin / 60);
@@ -129,10 +131,15 @@ function renderStarsText(avg) {
   return '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
 }
 
-function mealTypeLabel(type) {
-  if (type === 'breakfast') return '🌅 Breakfast';
-  if (type === 'dinner') return '🌙 Dinner';
-  return '☀️ Lunch';
+function mealTypeName(type) {
+  if (type === 'breakfast') return 'Breakfast';
+  if (type === 'dinner') return 'Dinner';
+  return 'Lunch';
+}
+
+function mealTagHtml(type) {
+  const safeType = ['breakfast', 'lunch', 'dinner'].includes(type) ? type : 'lunch';
+  return `<span class="meal-tag-dot dot-${safeType}" aria-hidden="true"></span><span>${mealTypeName(safeType)}</span>`;
 }
 
 function escapeHtml(str) {
@@ -179,12 +186,12 @@ function setupStarPicker(container, onChange) {
 }
 
 const STAR_DESCRIPTIONS = {
-  0: 'Not rated yet',
-  1: '1 / 5 — Skip it',
-  2: '2 / 5 — Needs work',
-  3: '3 / 5 — Pretty decent',
-  4: '4 / 5 — Tasty!',
-  5: '5 / 5 — RSJ classic!',
+  0: 'Not rated',
+  1: '1 of 5',
+  2: '2 of 5',
+  3: '3 of 5',
+  4: '4 of 5',
+  5: '5 of 5',
 };
 
 const logStarsController = setupStarPicker(logStarPicker, (val) => {
@@ -199,21 +206,21 @@ const detailQuickStarsController = setupStarPicker(detailQuickStarPicker, async 
 });
 
 function updateSyncBadge() {
-  syncDot.className = 'sync-dot';
+  syncDot.className = 'status-dot';
   if (client.mode === 'firebase') {
-    syncStatusText.textContent = 'Live Cloud Sync';
+    syncStatusText.textContent = 'Live cloud sync';
     cloudNoticeBanner.classList.add('hidden');
-    syncModeExplain.innerHTML = '<strong>✅ Live Cloud Sync Connected (Firebase Firestore)</strong><p>Anyone you send the GitHub link to can upload Breakfast, Lunch, and Dinner photos, put 1–5 stars, and add comments — everything syncs in real time across all students’ devices.</p>';
+    syncModeExplain.innerHTML = '<strong>Live cloud sync active</strong><p>Photos, ratings, and comments sync in real time across all devices through Cloud Firestore.</p>';
   } else if (client.mode === 'server') {
     syncDot.classList.add('local');
-    syncStatusText.textContent = 'Local Preview';
+    syncStatusText.textContent = 'Local server';
     cloudNoticeBanner.classList.add('hidden');
-    syncModeExplain.innerHTML = '<strong>🖥️ Local Preview Server Active</strong><p>You are previewing on your computer before publishing. Before publishing to GitHub Pages so friends can upload photos together, connect a free Firebase config in <code>docs/firebase-config.js</code>.</p>';
+    syncModeExplain.innerHTML = '<strong>Local preview server</strong><p>Running against the local server. Connect Firebase in <code>firebase-config.js</code> for shared multi-device uploads on GitHub Pages.</p>';
   } else {
     syncDot.classList.add('warn');
-    syncStatusText.textContent = 'Browser-Only Mode';
+    syncStatusText.textContent = 'Browser only';
     cloudNoticeBanner.classList.remove('hidden');
-    syncModeExplain.innerHTML = '<strong>⚠️ Browser-Only Fallback Active</strong><p>Photos uploaded right now are only saved on this device because Firebase Cloud Sync is not configured yet. Paste your free Firebase Web App config into <code>docs/firebase-config.js</code> to enable shared uploads for everyone at RSJ.</p>';
+    syncModeExplain.innerHTML = '<strong>Browser-only storage</strong><p>Uploads are saved only on this browser until Firebase is configured in <code>firebase-config.js</code>.</p>';
   }
 }
 
@@ -236,7 +243,7 @@ async function fetchMeals() {
 function renderStats() {
   statMeals.textContent = String(state.stats.totalMeals ?? 0);
   statAvgRating.textContent = state.stats.overallAvgRating > 0
-    ? `${state.stats.overallAvgRating.toFixed(1)} ★`
+    ? state.stats.overallAvgRating.toFixed(1)
     : '—';
   statReviews.textContent = String(state.stats.totalReviews ?? 0);
 }
@@ -246,11 +253,11 @@ function renderMealGrid() {
     mealGrid.innerHTML = '';
     const hasFilter = state.filters.type !== 'all' || Boolean(state.filters.date) || Boolean(state.filters.q.trim());
     if (hasFilter && state.stats.totalMeals > 0) {
-      emptyTitle.textContent = 'No meals match your filter';
-      emptyMessage.textContent = 'Try switching back to All Meals or clearing your search/date filter.';
+      emptyTitle.textContent = 'No matching meals';
+      emptyMessage.textContent = 'Try switching back to all meals or clearing your search and date filters.';
     } else {
-      emptyTitle.textContent = 'No RSJ meals logged yet';
-      emptyMessage.textContent = 'Be the first to upload a photo of today’s Breakfast, Lunch, or Dinner at Rugby School Japan.';
+      emptyTitle.textContent = 'No meals logged yet';
+      emptyMessage.textContent = 'Upload the first photo from today’s breakfast, lunch, or dinner service.';
     }
     emptyState.classList.remove('hidden');
     return;
@@ -259,33 +266,33 @@ function renderMealGrid() {
   emptyState.classList.add('hidden');
   mealGrid.innerHTML = state.meals.map((meal) => {
     const latestComment = meal.comments?.[0];
-    const scoreText = meal.ratingCount > 0 ? meal.averageRating.toFixed(1) : 'New';
+    const scoreText = meal.ratingCount > 0 ? meal.averageRating.toFixed(1) : 'Unrated';
     const starsHtml = meal.ratingCount > 0 ? renderStarsText(meal.averageRating) : '☆☆☆☆☆';
 
     return `
       <article class="meal-card" data-meal-id="${escapeHtml(meal.id)}">
         <div class="meal-photo-wrap" data-open-detail="${escapeHtml(meal.id)}">
           <img src="${escapeHtml(meal.imageUrl)}" alt="${escapeHtml(meal.title)}" loading="lazy" />
-          <span class="meal-badge badge-${escapeHtml(meal.mealType)}">${mealTypeLabel(meal.mealType)}</span>
-          <span class="card-date-pill">${escapeHtml(formatDisplayDate(meal.date))}</span>
+          <span class="meal-tag">${mealTagHtml(meal.mealType)}</span>
+          <span class="card-date-tag">${escapeHtml(formatDisplayDate(meal.date))}</span>
         </div>
 
         <div class="meal-card-body">
           <h3 class="meal-card-title" data-open-detail="${escapeHtml(meal.id)}">${escapeHtml(meal.title)}</h3>
           <div class="meal-card-sub">
-            ${meal.cafeteria ? `<span>📍 ${escapeHtml(meal.cafeteria)}</span>` : ''}
-            <span>👤 ${escapeHtml(meal.author)}</span>
+            ${meal.cafeteria ? `<span>${escapeHtml(meal.cafeteria)}</span>` : ''}
+            <span>${escapeHtml(meal.author)}</span>
           </div>
           ${meal.notes ? `<p class="meal-card-notes">${escapeHtml(meal.notes)}</p>` : ''}
 
           <div class="card-rating-row">
             <div class="rating-inline-summary">
-              <span class="rating-score-pill">${escapeHtml(scoreText)}</span>
+              <span class="rating-score-val">${escapeHtml(scoreText)}</span>
               <span class="rating-stars-display" aria-label="Average ${meal.averageRating} out of 5 stars">${starsHtml}</span>
               <span class="rating-muted">(${meal.ratingCount})</span>
             </div>
 
-            <div class="card-quick-stars" title="Quick rate 1-5 stars" data-quick-rate-meal="${escapeHtml(meal.id)}">
+            <div class="card-quick-stars" title="Rate 1 to 5 stars" data-quick-rate-meal="${escapeHtml(meal.id)}">
               ${[1, 2, 3, 4, 5].map((n) => `
                 <button type="button" class="card-star-btn" data-star="${n}" aria-label="Rate ${n} stars">★</button>
               `).join('')}
@@ -300,7 +307,8 @@ function renderMealGrid() {
 
           <div class="meal-card-footer">
             <button type="button" class="comment-count-link" data-open-detail="${escapeHtml(meal.id)}">
-              💬 ${meal.commentCount} ${meal.commentCount === 1 ? 'Comment' : 'Comments'} · Rate &amp; Review →
+              ${ICON_COMMENT}
+              <span>${meal.commentCount} ${meal.commentCount === 1 ? 'comment' : 'comments'}</span>
             </button>
           </div>
         </div>
@@ -326,18 +334,18 @@ async function submitQuickRating(mealId, stars, inDetailModal = false) {
   try {
     const res = await client.rateMeal(mealId, stars);
     if (!res.ok) {
-      showToast(res.error || 'Could not save rating.');
+      showToast(res.error || 'Could not save rating');
       return;
     }
 
     if (inDetailModal) {
-      quickRateFeedback.textContent = `Thanks! You rated this meal ${stars} ★`;
+      quickRateFeedback.textContent = `Rated ${stars} of 5`;
       renderDetailModal(res.meal);
     }
-    showToast(`Rated ${stars} ★!`);
+    showToast(`Rated ${stars} of 5`);
     await fetchMeals();
   } catch {
-    showToast('Network error while submitting rating.');
+    showToast('Network error while saving rating');
   }
 }
 
@@ -362,14 +370,13 @@ function openDetailModal(mealId) {
 function renderDetailModal(meal) {
   detailImg.src = meal.imageUrl;
   detailImg.alt = meal.title;
-  detailBadge.className = `meal-badge badge-${meal.mealType}`;
-  detailBadge.textContent = mealTypeLabel(meal.mealType);
+  detailBadge.innerHTML = mealTagHtml(meal.mealType);
 
-  detailDate.textContent = `📅 ${formatDisplayDate(meal.date)}`;
-  detailCafeteria.textContent = meal.cafeteria ? `📍 ${meal.cafeteria}` : '📍 RSJ Dining Hall';
-  detailAuthor.textContent = `👤 Logged by ${meal.author}`;
+  detailDate.textContent = formatDisplayDate(meal.date);
+  detailCafeteria.textContent = meal.cafeteria || 'RSJ Dining Hall';
+  detailAuthor.textContent = meal.author;
   detailTitle.textContent = meal.title;
-  detailNotes.textContent = meal.notes || 'No extra menu notes added.';
+  detailNotes.textContent = meal.notes || 'No notes added.';
 
   detailAvgScore.textContent = meal.ratingCount > 0 ? meal.averageRating.toFixed(1) : '—';
   detailStarsVisual.textContent = meal.ratingCount > 0 ? renderStarsText(meal.averageRating) : '☆☆☆☆☆';
@@ -391,7 +398,7 @@ function renderDetailModal(meal) {
   detailCommentCount.textContent = String(meal.comments?.length || 0);
 
   if (!meal.comments || meal.comments.length === 0) {
-    commentsList.innerHTML = '<div class="comments-empty">No comments yet. Be the first to review this RSJ meal!</div>';
+    commentsList.innerHTML = '<div class="comments-empty">No comments yet.</div>';
   } else {
     commentsList.innerHTML = meal.comments.map((c) => `
       <div class="comment-item">
@@ -426,7 +433,7 @@ commentForm.addEventListener('submit', async (e) => {
   const rating = commentStarsController.getValue() || null;
 
   if (!text) {
-    commentAlert.textContent = 'Please write a comment before posting.';
+    commentAlert.textContent = 'Write a comment before posting.';
     commentAlert.classList.remove('hidden');
     return;
   }
@@ -447,7 +454,7 @@ commentForm.addEventListener('submit', async (e) => {
     commentStarsController.reset();
     updateCharCount('');
     renderDetailModal(res.meal);
-    showToast('Comment posted!');
+    showToast('Comment posted');
     await fetchMeals();
   } catch {
     commentAlert.textContent = 'Network error. Please try again.';
@@ -459,20 +466,20 @@ commentForm.addEventListener('submit', async (e) => {
 
 deleteMealBtn.addEventListener('click', async () => {
   if (!state.activeMealId) return;
-  const confirmed = window.confirm('Delete this meal entry and all its comments?');
+  const confirmed = window.confirm('Delete this meal entry and its comments?');
   if (!confirmed) return;
 
   try {
     const res = await client.deleteMeal(state.activeMealId);
     if (!res.ok) {
-      showToast(res.error || 'Could not delete meal.');
+      showToast(res.error || 'Could not delete meal');
       return;
     }
     closeModal('detailModal');
-    showToast('Meal deleted.');
+    showToast('Meal deleted');
     await fetchMeals();
   } catch {
-    showToast('Network error while deleting meal.');
+    showToast('Network error while deleting meal');
   }
 });
 
@@ -492,12 +499,12 @@ function openLogModal() {
 function handleSelectedFile(file) {
   if (!file) return;
   if (!file.type.startsWith('image/')) {
-    logFormAlert.textContent = 'Please select an image file (JPG, PNG, WEBP, GIF).';
+    logFormAlert.textContent = 'Select an image file (JPG, PNG, WEBP, or GIF).';
     logFormAlert.classList.remove('hidden');
     return;
   }
   if (file.size > 12 * 1024 * 1024) {
-    logFormAlert.textContent = 'Photo is too large (max 12 MB).';
+    logFormAlert.textContent = 'Photo exceeds the 12 MB limit.';
     logFormAlert.classList.remove('hidden');
     return;
   }
@@ -553,7 +560,7 @@ logMealForm.addEventListener('submit', async (e) => {
 
   const photoFile = state.selectedPhotoFile || mealPhotoInput.files?.[0];
   if (!photoFile) {
-    logFormAlert.textContent = 'Please upload a photo of your meal.';
+    logFormAlert.textContent = 'Select a photo before posting.';
     logFormAlert.classList.remove('hidden');
     return;
   }
@@ -583,14 +590,14 @@ logMealForm.addEventListener('submit', async (e) => {
     }
 
     closeModal('logModal');
-    showToast('Meal photo uploaded!');
+    showToast('Meal logged');
     await fetchMeals();
   } catch (err) {
     logFormAlert.textContent = err?.message || 'Network error while uploading meal.';
     logFormAlert.classList.remove('hidden');
   } finally {
     submitMealBtn.disabled = false;
-    submitMealBtn.textContent = 'Post Meal';
+    submitMealBtn.textContent = 'Post meal';
   }
 });
 
@@ -599,13 +606,13 @@ document.getElementById('shareLinkBtn').addEventListener('click', async () => {
   const url = window.location.href;
   try {
     if (navigator.share) {
-      await navigator.share({ title: 'Rugby School Japan — Meal Log & Ratings', url });
+      await navigator.share({ title: 'Rugby School Japan — Meal Log', url });
       return;
     }
     await navigator.clipboard.writeText(url);
-    showToast('Link copied! Send it to RSJ friends.');
+    showToast('Link copied');
   } catch {
-    showToast(`Share this link: ${url}`);
+    showToast(url);
   }
 });
 

@@ -3,51 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rugby School Japan — Meal Log &amp; Ratings</title>
+  <title>Rugby School Japan — Meal Log</title>
   <link rel="icon" type="image/png" href="./assets/rsj-logo-horizontal-full-colour.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Official RSJ Gradient Top Header -->
+  <!-- Quiet Chrome Navigation -->
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
         <img
-          src="./assets/rsj-logo-horizontal-white.png"
+          src="./assets/rsj-logo-horizontal-full-colour.png"
           alt="Rugby School Japan"
           class="rsj-header-logo"
         />
         <span class="brand-divider" aria-hidden="true"></span>
-        <div class="brand-text">
-          <span class="brand-kicker">RSJ Dining</span>
-          <span class="brand-sub">Meal Log &amp; Ratings</span>
-        </div>
+        <span class="brand-title">Meal log</span>
       </div>
 
       <div class="header-actions">
-        <button type="button" id="syncStatusBtn" class="sync-pill" title="View multi-user photo upload status">
-          <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
-          <span id="syncStatusText">Checking sync…</span>
+        <button type="button" id="syncStatusBtn" class="status-link" title="Sync status">
+          <span class="status-dot" id="syncDot" aria-hidden="true"></span>
+          <span id="syncStatusText">Connecting</span>
         </button>
 
-        <button type="button" id="shareLinkBtn" class="btn btn-outline-light" title="Copy website link to share with RSJ students">
-          <span>🔗 Share</span>
+        <button type="button" id="shareLinkBtn" class="btn btn-secondary btn-nav">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Share</span>
         </button>
 
-        <button type="button" id="openLogModalBtn" class="btn btn-accent">
-          <span aria-hidden="true">＋</span>
-          <span>Upload Meal Photo</span>
+        <button type="button" id="openLogModalBtn" class="btn btn-primary btn-nav">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>Log meal</span>
         </button>
       </div>
     </div>
-    <div class="rsj-accent-bar" aria-hidden="true"></div>
   </header>
 
-  <!-- Sweeping Rugby School Japan Gradient Hero -->
-  <section class="rsj-hero" aria-label="Rugby School Japan Dining Overview">
+  <!-- Single Branded Moment: Refined RSJ Navy Gradient Hero -->
+  <section class="rsj-hero" aria-label="Rugby School Japan Dining Hall">
     <img
       src="./assets/rsj-logo-central-white.png"
       alt=""
@@ -56,33 +50,32 @@
     />
     <div class="container hero-inner">
       <div class="hero-copy">
-        <div class="hero-eyebrow">Rugby School Japan · Dining Hall</div>
-        <h1>Breakfast, Lunch &amp; Dinner — Logged &amp; Rated by RSJ.</h1>
-        <p>Upload photos of today’s school meals, rate every dish from 1 to 5 stars, and share honest reviews with the school community.</p>
+        <h1>Daily meals, photographed and rated by students</h1>
+        <p class="hero-subhead">Log breakfast, lunch, and dinner at Rugby School Japan with a photo, score each dish out of five stars, and leave notes for the dining community.</p>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-value" id="statMeals">0</span>
-          <span class="stat-label">Meals Logged</span>
+      <dl class="stats-row">
+        <div class="stat-item">
+          <dt class="stat-label">Meals logged</dt>
+          <dd class="stat-value" id="statMeals">0</dd>
         </div>
-        <div class="stat-card">
-          <span class="stat-value" id="statAvgRating">—</span>
-          <span class="stat-label">Avg Rating</span>
+        <div class="stat-item">
+          <dt class="stat-label">Average rating</dt>
+          <dd class="stat-value" id="statAvgRating">—</dd>
         </div>
-        <div class="stat-card">
-          <span class="stat-value" id="statReviews">0</span>
-          <span class="stat-label">Comments</span>
+        <div class="stat-item">
+          <dt class="stat-label">Comments</dt>
+          <dd class="stat-value" id="statReviews">0</dd>
         </div>
-      </div>
+      </dl>
     </div>
   </section>
 
-  <!-- Cloud Sync Setup Notice (only shown if hosted statically without Firebase connected yet) -->
+  <!-- Cloud Sync Notice (only visible if hosted statically without Firebase) -->
   <div id="cloudNoticeBanner" class="cloud-notice hidden">
     <div class="container cloud-notice-inner">
-      <span>⚠️ <strong>Browser-Only Preview:</strong> Connect your free Firebase config in <code>firebase-config.js</code> so everyone you send this link to sees each other's uploaded photos in real time.</span>
-      <button type="button" id="openSyncGuideBtn" class="btn-notice-link">How to connect →</button>
+      <span>Browser-only preview. Add Firebase config in <code>firebase-config.js</code> to sync uploads across devices.</span>
+      <button type="button" id="openSyncGuideBtn" class="btn-text">Setup details</button>
     </div>
   </div>
 
@@ -90,30 +83,42 @@
     <!-- Filter & Search Controls -->
     <section class="controls-bar" aria-label="Filter meals">
       <div class="meal-tabs" role="tablist" aria-label="Meal category">
-        <button type="button" class="tab-btn active" data-type="all" role="tab" aria-selected="true">All Meals</button>
-        <button type="button" class="tab-btn" data-type="breakfast" role="tab" aria-selected="false">🌅 Breakfast</button>
-        <button type="button" class="tab-btn" data-type="lunch" role="tab" aria-selected="false">☀️ Lunch</button>
-        <button type="button" class="tab-btn" data-type="dinner" role="tab" aria-selected="false">🌙 Dinner</button>
+        <button type="button" class="tab-btn active" data-type="all" role="tab" aria-selected="true">All meals</button>
+        <button type="button" class="tab-btn" data-type="breakfast" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>
+          <span>Breakfast</span>
+        </button>
+        <button type="button" class="tab-btn" data-type="lunch" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span>Lunch</span>
+        </button>
+        <button type="button" class="tab-btn" data-type="dinner" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span>Dinner</span>
+        </button>
       </div>
 
       <div class="filter-inputs">
-        <label class="search-wrap">
+        <label class="input-with-icon search-wrap">
           <span class="sr-only">Search meals</span>
-          <input type="search" id="searchInput" placeholder="Search dishes, notes, names..." />
+          <svg class="icon input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" placeholder="Search" />
         </label>
 
         <label class="date-wrap">
           <span class="sr-only">Filter by date</span>
           <input type="date" id="dateFilter" title="Filter by date" />
-          <button type="button" id="clearDateBtn" class="clear-date-btn hidden" title="Clear date filter">✕</button>
+          <button type="button" id="clearDateBtn" class="clear-date-btn hidden" aria-label="Clear date">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
         </label>
 
         <label class="sort-wrap">
           <span class="sr-only">Sort meals</span>
           <select id="sortSelect">
-            <option value="newest">Newest First</option>
-            <option value="highest">Highest Rated</option>
-            <option value="most_reviewed">Most Commented</option>
+            <option value="newest">Newest first</option>
+            <option value="highest">Highest rated</option>
+            <option value="most_reviewed">Most commented</option>
           </select>
         </label>
       </div>
@@ -128,9 +133,12 @@
           alt="Rugby School Japan"
           class="empty-rsj-logo"
         />
-        <h3 id="emptyTitle">No RSJ meals logged yet</h3>
-        <p id="emptyMessage">Be the first to upload a photo of today’s Breakfast, Lunch, or Dinner at Rugby School Japan.</p>
-        <button type="button" id="emptyLogBtn" class="btn btn-navy">＋ Upload First Meal Photo</button>
+        <h2 id="emptyTitle">No meals logged yet</h2>
+        <p id="emptyMessage">Upload the first photo from today’s breakfast, lunch, or dinner service.</p>
+        <button type="button" id="emptyLogBtn" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>Log first meal</span>
+        </button>
       </div>
     </section>
   </main>
@@ -138,10 +146,11 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="./assets/rsj-logo-horizontal-white.png" alt="Rugby School Japan" class="footer-logo" />
-        <span>RSJ Student Meal Log · Orando Laborando</span>
+        <img src="./assets/rsj-logo-horizontal-full-colour.png" alt="Rugby School Japan" class="footer-logo" />
+        <span>Rugby School Japan</span>
+        <span>Orando Laborando</span>
       </div>
-      <span class="footer-note">Breakfast · Lunch · Dinner</span>
+      <span class="footer-meta">Breakfast, Lunch, Dinner</span>
     </div>
   </footer>
 
@@ -150,62 +159,62 @@
     <div class="modal-card modal-form-card">
       <div class="modal-header">
         <div>
-          <h2 id="logModalTitle">Log an RSJ Meal</h2>
-          <p class="modal-subtitle">Snap or upload a photo of Breakfast, Lunch, or Dinner.</p>
+          <h2 id="logModalTitle">Log a meal</h2>
+          <p class="modal-subtitle">Add a photo from breakfast, lunch, or dinner</p>
         </div>
-        <button type="button" class="icon-close" data-close-modal="logModal" aria-label="Close">✕</button>
+        <button type="button" class="icon-close" data-close-modal="logModal" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <form id="logMealForm" class="meal-form" novalidate>
-        <!-- Meal Type Picker -->
         <div class="field-group">
-          <label class="field-label">Meal Type <span class="req">*</span></label>
+          <label class="field-label">Meal type <span class="req">*</span></label>
           <div class="type-selector" id="mealTypeSelector">
             <label class="type-option">
               <input type="radio" name="mealType" value="breakfast" />
-              <span class="type-card type-breakfast">
-                <span class="type-emoji">🌅</span>
-                <span class="type-name">Breakfast</span>
+              <span class="type-card">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>
+                <span>Breakfast</span>
               </span>
             </label>
             <label class="type-option">
               <input type="radio" name="mealType" value="lunch" checked />
-              <span class="type-card type-lunch">
-                <span class="type-emoji">☀️</span>
-                <span class="type-name">Lunch</span>
+              <span class="type-card">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                <span>Lunch</span>
               </span>
             </label>
             <label class="type-option">
               <input type="radio" name="mealType" value="dinner" />
-              <span class="type-card type-dinner">
-                <span class="type-emoji">🌙</span>
-                <span class="type-name">Dinner</span>
+              <span class="type-card">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>Dinner</span>
               </span>
             </label>
           </div>
         </div>
 
-        <!-- Photo Dropzone -->
         <div class="field-group">
-          <label class="field-label" for="mealPhotoInput">Meal Photo <span class="req">*</span></label>
+          <label class="field-label" for="mealPhotoInput">Photo <span class="req">*</span></label>
           <div id="photoDropzone" class="dropzone" tabindex="0">
             <input type="file" id="mealPhotoInput" name="photo" accept="image/*" class="dropzone-input" required />
             <div id="dropzonePlaceholder" class="dropzone-placeholder">
-              <div class="dropzone-icon">📸</div>
-              <p><strong>Tap to take/upload a photo</strong> or drag &amp; drop here</p>
-              <span>JPG, PNG, WEBP or GIF · automatically optimized for fast loading</span>
+              <svg class="icon dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <p>Choose a photo or drag it here</p>
+              <span>JPG, PNG, WEBP, or GIF</span>
             </div>
             <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
               <img id="photoPreviewImg" src="" alt="Selected meal preview" />
-              <button type="button" id="removePhotoBtn" class="btn-chip-dark">Change photo</button>
+              <button type="button" id="removePhotoBtn" class="btn-overlay">Replace photo</button>
             </div>
           </div>
         </div>
 
         <div class="form-row">
           <div class="field-group flex-2">
-            <label class="field-label" for="mealTitleInput">Meal Title <span class="req">*</span></label>
-            <input type="text" id="mealTitleInput" name="title" maxlength="120" placeholder="e.g., Chicken Katsu Curry, Roast Beef, Pancakes..." required />
+            <label class="field-label" for="mealTitleInput">Dish name <span class="req">*</span></label>
+            <input type="text" id="mealTitleInput" name="title" maxlength="120" placeholder="Chicken katsu curry" required />
           </div>
           <div class="field-group flex-1">
             <label class="field-label" for="mealDateInput">Date</label>
@@ -215,37 +224,37 @@
 
         <div class="form-row">
           <div class="field-group flex-1">
-            <label class="field-label" for="mealCafeteriaInput">Dining Hall / Counter</label>
+            <label class="field-label" for="mealCafeteriaInput">Dining hall</label>
             <input type="text" id="mealCafeteriaInput" name="cafeteria" maxlength="80" placeholder="RSJ Dining Hall" value="RSJ Dining Hall" />
           </div>
           <div class="field-group flex-1">
-            <label class="field-label" for="mealAuthorInput">Your Name / House (optional)</label>
-            <input type="text" id="mealAuthorInput" name="author" maxlength="50" placeholder="e.g., Kenny · School House" />
+            <label class="field-label" for="mealAuthorInput">Name or house</label>
+            <input type="text" id="mealAuthorInput" name="author" maxlength="50" placeholder="Optional" />
           </div>
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="mealNotesInput">What’s on the tray? (optional)</label>
-          <textarea id="mealNotesInput" name="notes" rows="2" maxlength="500" placeholder="Sides, dessert, taste notes..."></textarea>
+          <label class="field-label" for="mealNotesInput">Notes</label>
+          <textarea id="mealNotesInput" name="notes" rows="2" maxlength="500" placeholder="Sides, dessert, or taste notes"></textarea>
         </div>
 
         <div class="field-group">
-          <label class="field-label">Your Rating (optional)</label>
+          <label class="field-label">Initial rating</label>
           <div class="star-picker" id="logStarPicker" data-value="0" role="radiogroup" aria-label="Initial meal rating">
             <button type="button" class="star-pick-btn" data-star="1" aria-label="1 star">★</button>
             <button type="button" class="star-pick-btn" data-star="2" aria-label="2 stars">★</button>
             <button type="button" class="star-pick-btn" data-star="3" aria-label="3 stars">★</button>
             <button type="button" class="star-pick-btn" data-star="4" aria-label="4 stars">★</button>
             <button type="button" class="star-pick-btn" data-star="5" aria-label="5 stars">★</button>
-            <span class="star-picker-label" id="logStarLabel">Not rated yet</span>
+            <span class="star-picker-label" id="logStarLabel">Not rated</span>
           </div>
         </div>
 
         <div id="logFormAlert" class="alert-banner hidden" role="alert"></div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-close-modal="logModal">Cancel</button>
-          <button type="submit" id="submitMealBtn" class="btn btn-navy">Post Meal</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="logModal">Cancel</button>
+          <button type="submit" id="submitMealBtn" class="btn btn-primary">Post meal</button>
         </div>
       </form>
     </div>
@@ -254,20 +263,21 @@
   <!-- Meal Detail, Ratings & Comments Modal -->
   <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <div class="modal-card modal-detail-card">
-      <button type="button" class="icon-close detail-close" data-close-modal="detailModal" aria-label="Close">✕</button>
+      <button type="button" class="icon-close detail-close" data-close-modal="detailModal" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
       <div class="detail-layout">
-        <!-- Left column: Photo + Meal Info + Star Summary -->
         <div class="detail-left">
           <div class="detail-photo-frame">
             <img id="detailImg" src="" alt="" />
-            <span id="detailBadge" class="meal-badge"></span>
+            <span id="detailBadge" class="meal-tag"></span>
           </div>
 
           <div class="detail-meta">
-            <div class="detail-meta-top">
-              <span id="detailDate" class="meta-chip"></span>
-              <span id="detailCafeteria" class="meta-chip"></span>
-              <span id="detailAuthor" class="meta-chip"></span>
+            <div class="detail-meta-row">
+              <span id="detailDate" class="meta-item"></span>
+              <span id="detailCafeteria" class="meta-item"></span>
+              <span id="detailAuthor" class="meta-item"></span>
             </div>
             <h2 id="detailTitle" class="detail-title"></h2>
             <p id="detailNotes" class="detail-notes"></p>
@@ -275,7 +285,7 @@
 
           <div class="rating-panel">
             <div class="rating-overview">
-              <div class="rating-big-score" id="detailAvgScore">0.0</div>
+              <div class="rating-big-score" id="detailAvgScore">—</div>
               <div>
                 <div class="rating-stars-static" id="detailStarsVisual"></div>
                 <div class="rating-count-text" id="detailRatingCount">0 ratings</div>
@@ -284,7 +294,7 @@
             <div class="rating-bars" id="detailRatingBars"></div>
 
             <div class="quick-rate-box">
-              <span class="quick-rate-label">Tap to rate this meal (1–5 ★):</span>
+              <span class="quick-rate-label">Rate this meal</span>
               <div class="star-picker" id="detailQuickStarPicker" data-value="0">
                 <button type="button" class="star-pick-btn" data-star="1" aria-label="Rate 1 star">★</button>
                 <button type="button" class="star-pick-btn" data-star="2" aria-label="Rate 2 stars">★</button>
@@ -297,21 +307,21 @@
           </div>
 
           <div class="detail-danger-row" id="detailDangerRow">
-            <button type="button" id="deleteMealBtn" class="btn-link-danger">Delete this meal log</button>
+            <button type="button" id="deleteMealBtn" class="btn-link-danger">Delete meal log</button>
           </div>
         </div>
 
-        <!-- Right column: Comments -->
         <div class="detail-right">
           <div class="comments-header">
-            <h3>Comments <span id="detailCommentCount" class="count-pill">0</span></h3>
+            <h3>Comments</h3>
+            <span id="detailCommentCount" class="count-text">0</span>
           </div>
 
           <form id="commentForm" class="comment-form" novalidate>
             <div class="comment-form-top">
-              <input type="text" id="commentAuthorInput" maxlength="50" placeholder="Your name / House (optional)" />
+              <input type="text" id="commentAuthorInput" maxlength="50" placeholder="Name or house (optional)" />
               <div class="comment-rating-inline">
-                <span>Stars:</span>
+                <span>Rating</span>
                 <div class="star-picker star-picker-sm" id="commentStarPicker" data-value="0">
                   <button type="button" class="star-pick-btn" data-star="1" aria-label="1 star">★</button>
                   <button type="button" class="star-pick-btn" data-star="2" aria-label="2 stars">★</button>
@@ -323,7 +333,7 @@
             </div>
 
             <div class="comment-textarea-wrap">
-              <textarea id="commentTextInput" rows="3" maxlength="600" placeholder="How was the food? Share taste, portion size, warmth..." required></textarea>
+              <textarea id="commentTextInput" rows="3" maxlength="600" placeholder="Write a comment" required></textarea>
               <div class="comment-live-status">
                 <span></span>
                 <span id="commentCharCount">0 / 600</span>
@@ -332,7 +342,7 @@
 
             <div id="commentAlert" class="alert-banner hidden" role="alert"></div>
 
-            <button type="submit" id="submitCommentBtn" class="btn btn-navy btn-full">Post Comment</button>
+            <button type="submit" id="submitCommentBtn" class="btn btn-primary btn-full">Post comment</button>
           </form>
 
           <div id="commentsList" class="comments-list"></div>
@@ -341,22 +351,24 @@
     </div>
   </div>
 
-  <!-- Multi-User Sync Status Modal -->
+  <!-- Sync Status Modal -->
   <div id="syncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
-    <div class="modal-card modal-safety-card">
+    <div class="modal-card modal-info-card">
       <div class="modal-header">
         <div>
-          <h2 id="syncModalTitle">☁️ Multi-User Photo Upload Status</h2>
-          <p class="modal-subtitle">How other RSJ students add photos when you share the GitHub link.</p>
+          <h2 id="syncModalTitle">Sync status</h2>
+          <p class="modal-subtitle">How meal photos and ratings sync across devices</p>
         </div>
-        <button type="button" class="icon-close" data-close-modal="syncModal" aria-label="Close">✕</button>
+        <button type="button" class="icon-close" data-close-modal="syncModal" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
-      <div class="safety-body">
-        <div id="syncModeExplain" class="safety-feature"></div>
-        <div class="safety-feature">
-          <strong>Why Cloud Sync matters on GitHub Pages</strong>
-          <p>GitHub Pages hosts static HTML/CSS/JS files. Connecting a free Firebase Firestore database in <code>docs/firebase-config.js</code> lets every student you send the link to upload meal photos, tap 1–5 stars, and comment live on the same shared feed.</p>
+      <div class="info-body">
+        <div id="syncModeExplain" class="info-block"></div>
+        <div class="info-block">
+          <strong>Shared school feed</strong>
+          <p>Photos uploaded from any phone or laptop are compressed automatically and synced through Cloud Firestore so everyone sees new meals, ratings, and comments in real time.</p>
         </div>
       </div>
     </div>
