@@ -8,12 +8,12 @@
  * Leave these strings empty for local preview mode (uses local Express server).
  */
 export const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyA76zlvdJVJvmGBm7wcF6IZaDHM6ErQZBU',
-  authDomain: 'rsj-meal-log.firebaseapp.com',
-  projectId: 'rsj-meal-log',
-  storageBucket: 'rsj-meal-log.firebasestorage.app',
-  messagingSenderId: '177325869635',
-  appId: '1:177325869635:web:e6c13fadaf3e073b7022f6',
+  apiKey: 'AIzaSyDu20sdWF06pZ3DeDiUAjMMEkpXsUjs0HQ',
+  authDomain: 'rsj-meal-log-e52e1.firebaseapp.com',
+  projectId: 'rsj-meal-log-e52e1',
+  storageBucket: 'rsj-meal-log-e52e1.firebasestorage.app',
+  messagingSenderId: '117192593765',
+  appId: '1:117192593765:web:c4739a6e58d99d524d118c',
 };
 
 export function isFirebaseConfigured() {
