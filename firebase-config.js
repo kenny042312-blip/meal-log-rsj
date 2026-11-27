@@ -8,12 +8,12 @@
  * Leave these strings empty for local preview mode (uses local Express server).
  */
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyA76zlvdJVJvmGBm7wcF6IZaDHM6ErQZBU',
+  authDomain: 'rsj-meal-log.firebaseapp.com',
+  projectId: 'rsj-meal-log',
+  storageBucket: 'rsj-meal-log.firebasestorage.app',
+  messagingSenderId: '177325869635',
+  appId: '1:177325869635:web:e6c13fadaf3e073b7022f6',
 };
 
 export function isFirebaseConfigured() {
